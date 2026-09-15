@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1200" viewBox="0 0 2000 1200">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font: 700 38px Arial, sans-serif; fill: #111820; text-anchor: middle; }
+      .subtitle { font: 400 23px Arial, sans-serif; fill: #3f4b55; text-anchor: middle; }
+      .block { fill: #ffffff; stroke: #202830; stroke-width: 3; rx: 8; }
+      .block-title { font: 700 23px Arial, sans-serif; fill: #111820; text-anchor: middle; }
+      .label { font: 500 18px Arial, sans-serif; fill: #18232c; }
+      .label-bold { font: 700 18px Arial, sans-serif; fill: #18232c; }
+      .small { font: 400 15px Arial, sans-serif; fill: #48545e; }
+      .tiny { font: 500 14px Arial, sans-serif; fill: #48545e; }
+      .wire { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+      .cs { stroke: #169447; }
+      .sdi { stroke: #f27622; }
+      .sck { stroke: #743ac3; }
+      .ttl { stroke: #1769e8; }
+      .v5 { stroke: #e02020; }
+      .voa { stroke: #03a99a; }
+      .vob { stroke: #e11b8d; }
+      .p15 { stroke: #e02020; }
+      .n15 { stroke: #1769e8; }
+      .gnd { stroke: #9a6500; }
+      .laser-gnd { stroke: #5b6670; }
+      .laser-out { stroke: #10a83b; stroke-width: 9; }
+      .motor { stroke: #f06a1b; }
+      .port { fill: #ffffff; stroke: #202830; stroke-width: 3; }
+      .junction { stroke: #ffffff; stroke-width: 2; }
+      .net-tag { fill: #ffffff; stroke-width: 3; rx: 6; }
+      .tag-text { font: 700 17px Arial, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+      .legend { font: 500 15px Arial, sans-serif; fill: #18232c; }
+      .note-title { font: 700 19px Arial, sans-serif; fill: #9b1c1c; }
+      .note { font: 500 16px Arial, sans-serif; fill: #26313a; }
+      .pin { font: 700 15px Arial, sans-serif; fill: #18232c; }
+      .opamp { fill: #ffffff; stroke: #202830; stroke-width: 3; }
+      .resistor { fill: none; stroke: #202830; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <marker id="arrow-green" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto">
+      <path d="M0,0 L11,5.5 L0,11 Z" fill="#10a83b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="2000" height="1200"/>
+  <text class="title" x="1000" y="48">ESP32-S3 Laser and Galvo Wiring Diagram</text>
+  <text class="subtitle" x="1000" y="82">Crossing lines do not connect unless marked by a junction dot</text>
+
+  <!-- Continuous digital and low-voltage paths -->
+  <path class="wire cs" d="M420 190 H535 V180 H650"/>
+  <path class="wire sdi" d="M420 230 H555 V220 H650"/>
+  <path class="wire sck" d="M420 270 H575 V260 H650"/>
+  <!-- TTL enters the bottom of the laser driver, clear of both 12 V supply wires -->
+  <path class="wire ttl" d="M420 310 H445 V98 H1180 V390 H1650 V360"/>
+  <!-- Route +5 V below the two ground labels so it cannot be mistaken for GND -->
+  <path class="wire v5" d="M420 350 H440 V430 H625 V375 H650"/>
+  <text class="tiny" x="530" y="422" text-anchor="middle" fill="#d91e1e">+5 V logic rail</text>
+
+  <!-- MCP4822 LDAC is tied to the same MCP ground net -->
+  <path class="wire gnd" d="M650 295 H620 V335 H650"/>
+  <circle class="junction" cx="620" cy="335" r="7" fill="#9a6500"/>
+  <path class="wire gnd" d="M620 335 H590"/>
+
+  <!-- Laser power and optical output -->
+  <path class="wire p15" d="M1410 170 H1500"/>
+  <path class="wire laser-gnd" d="M1410 220 H1500"/>
+  <path class="wire laser-out" marker-end="url(#arrow-green)" d="M1800 210 H1840"/>
+
+  <!-- TL084 outputs to the negative galvo signal inputs -->
+  <path class="wire vob" d="M1040 590 H1090 V760 H690 V800"/>
+  <path class="wire voa" d="M1290 590 H1450 V800"/>
+
+  <!-- Galvo motor harnesses -->
+  <path class="wire motor" d="M770 850 H810"/>
+  <path class="wire motor" d="M770 900 H810"/>
+  <path class="wire motor" d="M1540 850 H1580"/>
+  <path class="wire motor" d="M1540 900 H1580"/>
+
+  <!-- One physical star-ground bus for the analog section -->
+  <path class="wire gnd" d="M250 1010 H1750"/>
+  <path class="wire gnd" d="M320 930 V1010"/>
+  <path class="wire gnd" d="M620 960 V1010"/>
+  <path class="wire gnd" d="M1170 700 V1010"/>
+  <path class="wire gnd" d="M1400 960 V1010"/>
+  <circle class="junction" cx="320" cy="1010" r="8" fill="#9a6500"/>
+  <circle class="junction" cx="620" cy="1010" r="8" fill="#9a6500"/>
+  <circle class="junction" cx="1170" cy="1010" r="8" fill="#9a6500"/>
+  <circle class="junction" cx="1400" cy="1010" r="8" fill="#9a6500"/>
+
+  <!-- ESP32-S3 -->
+  <rect class="block" x="60" y="120" width="360" height="300"/>
+  <text class="block-title" x="240" y="153">ESP32-S3 Microcontroller</text>
+  <text class="label" x="185" y="197" text-anchor="end">GPIO10</text>
+  <text class="label" x="185" y="237" text-anchor="end">GPIO11</text>
+  <text class="label" x="185" y="277" text-anchor="end">GPIO12</text>
+  <text class="label" x="185" y="317" text-anchor="end">GPIO18</text>
+  <text class="label" x="185" y="357" text-anchor="end">5 V</text>
+  <text class="label" x="185" y="397" text-anchor="end">GND</text>
+  <text class="small" x="215" y="197">SPI CS</text>
+  <text class="small" x="215" y="237">SPI SDI</text>
+  <text class="small" x="215" y="277">SPI SCK</text>
+  <text class="small" x="215" y="317">laser TTL</text>
+  <circle class="port" cx="420" cy="190" r="7"/>
+  <circle class="port" cx="420" cy="230" r="7"/>
+  <circle class="port" cx="420" cy="270" r="7"/>
+  <circle class="port" cx="420" cy="310" r="7"/>
+  <circle class="port" cx="420" cy="350" r="7"/>
+  <circle class="port" cx="420" cy="390" r="7"/>
+  <line class="wire gnd" x1="420" y1="390" x2="452" y2="390"/>
+  <rect class="net-tag gnd" x="452" y="373" width="128" height="34"/>
+  <text class="tag-text" fill="#9a6500" x="516" y="390">GND_STAR</text>
+
+  <!-- MCP4822 -->
+  <rect class="block" x="650" y="120" width="360" height="290"/>
+  <text class="block-title" x="830" y="153">MCP4822 DAC Module</text>
+  <text class="label" x="680" y="187">CS</text>
+  <text class="label" x="680" y="227">SDI</text>
+  <text class="label" x="680" y="267">SCK</text>
+  <text class="label" x="680" y="302">LDA / LDAC</text>
+  <text class="label" x="680" y="342">GND</text>
+  <text class="label" x="680" y="382">+5 V</text>
+  <text class="label" x="920" y="187" text-anchor="end">VOA</text>
+  <text class="label" x="920" y="237" text-anchor="end">VOB</text>
+  <circle class="port" cx="650" cy="180" r="7"/>
+  <circle class="port" cx="650" cy="220" r="7"/>
+  <circle class="port" cx="650" cy="260" r="7"/>
+  <circle class="port" cx="650" cy="295" r="7"/>
+  <circle class="port" cx="650" cy="335" r="7"/>
+  <circle class="port" cx="650" cy="375" r="7"/>
+  <circle class="port" cx="1010" cy="180" r="7"/>
+  <circle class="port" cx="1010" cy="230" r="7"/>
+  <rect class="net-tag gnd" x="462" y="318" width="128" height="34"/>
+  <text class="tag-text" fill="#9a6500" x="526" y="335">GND_STAR</text>
+  <line class="wire voa" x1="1010" y1="180" x2="1080" y2="180"/>
+  <rect class="net-tag voa" x="1080" y="163" width="90" height="34"/>
+  <text class="tag-text" fill="#008f84" x="1125" y="180">VOA</text>
+  <line class="wire vob" x1="1010" y1="230" x2="1080" y2="230"/>
+  <rect class="net-tag vob" x="1080" y="213" width="90" height="34"/>
+  <text class="tag-text" fill="#c51479" x="1125" y="230">VOB</text>
+  <text class="tiny" x="830" y="400" text-anchor="middle">All module GND pins are the same net</text>
+
+  <!-- Laser supply and driver -->
+  <rect class="block" x="1200" y="120" width="210" height="160"/>
+  <text class="block-title" x="1305" y="153">12 V Laser</text>
+  <text class="block-title" x="1305" y="180">Power Supply</text>
+  <text class="label" x="1280" y="218">+12 V</text>
+  <text class="label" x="1280" y="252">power GND</text>
+  <circle class="port" cx="1410" cy="170" r="7"/>
+  <circle class="port" cx="1410" cy="220" r="7"/>
+
+  <rect class="block" x="1500" y="120" width="300" height="240"/>
+  <text class="block-title" x="1650" y="153">S532 Laser Driver</text>
+  <text class="label" x="1530" y="177">+12 V power</text>
+  <text class="label" x="1530" y="227">power GND</text>
+  <text class="label" x="1530" y="277">TTL GND / TTL-</text>
+  <text class="label" x="1650" y="342" text-anchor="middle">TTL INPUT+ from GPIO18</text>
+  <circle class="port" cx="1500" cy="170" r="7"/>
+  <circle class="port" cx="1500" cy="220" r="7"/>
+  <circle class="port" cx="1500" cy="270" r="7"/>
+  <circle class="port" cx="1650" cy="360" r="7"/>
+  <circle class="port" cx="1800" cy="210" r="7"/>
+  <path class="wire gnd" d="M1500 270 H1475 V315 H1462"/>
+  <rect class="net-tag gnd" x="1334" y="298" width="128" height="34"/>
+  <text class="tag-text" fill="#9a6500" x="1398" y="315">GND_STAR</text>
+  <text class="tiny" x="1650" y="405" text-anchor="middle">Confirm whether power GND and TTL GND are internally common</text>
+
+  <rect class="block" x="1840" y="160" width="130" height="140"/>
+  <text class="block-title" x="1905" y="205">532 nm</text>
+  <text class="block-title" x="1905" y="234">Green Laser</text>
+  <text class="block-title" x="1905" y="263">Module</text>
+
+  <!-- TL084CN -->
+  <rect class="block" x="690" y="440" width="620" height="300"/>
+  <text class="block-title" x="1000" y="472">TL084CN, DIP-14</text>
+  <text class="small" x="1000" y="494" text-anchor="middle">two sections used as inverting signal conditioners</text>
+
+  <!-- Supply net labels, deliberately not drawn across signal wiring -->
+  <rect class="net-tag p15" x="750" y="415" width="140" height="34"/>
+  <text class="tag-text" fill="#d91e1e" x="820" y="432">+15V_GALVO</text>
+  <line class="wire p15" x1="820" y1="449" x2="820" y2="470"/>
+  <text class="pin" x="835" y="468">pin 4</text>
+  <rect class="net-tag n15" x="1110" y="415" width="140" height="34"/>
+  <text class="tag-text" fill="#1769e8" x="1180" y="432">-15V_GALVO</text>
+  <line class="wire n15" x1="1180" y1="449" x2="1180" y2="470"/>
+  <text class="pin" x="1195" y="468">pin 11</text>
+
+  <!-- Y channel, VOB input and pin 1 output -->
+  <rect class="net-tag vob" x="560" y="543" width="100" height="34"/>
+  <text class="tag-text" fill="#c51479" x="610" y="560">VOB</text>
+  <line class="wire vob" x1="660" y1="560" x2="790" y2="560"/>
+  <polyline class="resistor" points="790,560 800,550 812,570 824,550 836,570 848,550 860,560"/>
+  <line class="wire vob" x1="860" y1="560" x2="885" y2="560"/>
+  <polygon class="opamp" points="885,525 885,655 1030,590"/>
+  <text class="pin" x="865" y="552">2</text>
+  <text class="pin" x="865" y="628">3</text>
+  <text class="pin" x="1048" y="584">1</text>
+  <text class="label-bold" x="945" y="532" text-anchor="middle">Y channel</text>
+  <text class="label" x="900" y="568">-</text>
+  <text class="label" x="900" y="630">+</text>
+  <circle class="junction" cx="1040" cy="590" r="7" fill="#e11b8d"/>
+  <text class="label-bold" x="1060" y="615">Y-</text>
+  <path class="wire vob" d="M1040 590 V510 H960"/>
+  <polyline class="resistor" points="960,510 950,500 938,520 926,500 914,520 902,500 890,510"/>
+  <path class="wire vob" d="M890 510 H840 V560 H860"/>
+  <circle class="junction" cx="860" cy="560" r="6" fill="#e11b8d"/>
+  <text class="tiny" x="925" y="496" text-anchor="middle">Rf</text>
+  <text class="tiny" x="825" y="548" text-anchor="middle">Rin</text>
+
+  <!-- X channel, VOA input and pin 7 output -->
+  <rect class="net-tag voa" x="1340" y="543" width="100" height="34"/>
+  <text class="tag-text" fill="#008f84" x="1390" y="560">VOA</text>
+  <line class="wire voa" x1="1340" y1="560" x2="1260" y2="560"/>
+  <polyline class="resistor" points="1260,560 1250,550 1238,570 1226,550 1214,570 1202,550 1190,560"/>
+  <line class="wire voa" x1="1190" y1="560" x2="1165" y2="560"/>
+  <polygon class="opamp" points="1165,525 1165,655 1290,590"/>
+  <text class="pin" x="1140" y="552">6</text>
+  <text class="pin" x="1140" y="628">5</text>
+  <text class="pin" x="1298" y="584">7</text>
+  <text class="label-bold" x="1225" y="532" text-anchor="middle">X channel</text>
+  <text class="label" x="1178" y="568">-</text>
+  <text class="label" x="1178" y="630">+</text>
+  <circle class="junction" cx="1290" cy="590" r="7" fill="#03a99a"/>
+  <text class="label-bold" x="1308" y="615">X-</text>
+  <path class="wire voa" d="M1290 590 V510 H1250"/>
+  <polyline class="resistor" points="1250,510 1240,500 1228,520 1216,500 1204,520 1192,500 1180,510"/>
+  <path class="wire voa" d="M1180 510 H1140 V560 H1165"/>
+  <circle class="junction" cx="1165" cy="560" r="6" fill="#03a99a"/>
+  <text class="tiny" x="1215" y="496" text-anchor="middle">Rf</text>
+  <text class="tiny" x="1225" y="548" text-anchor="middle">Rin</text>
+
+  <!-- Both non-inverting inputs share one actual analog ground path -->
+  <path class="wire gnd" d="M885 620 H850 V700 H1170"/>
+  <path class="wire gnd" d="M1165 620 H1130 V700"/>
+  <circle class="junction" cx="1130" cy="700" r="7" fill="#9a6500"/>
+  <circle class="junction" cx="1170" cy="700" r="7" fill="#9a6500"/>
+  <text class="label-bold" fill="#9a6500" x="1000" y="728" text-anchor="middle">pins 3 and 5 -> same GND_STAR bus</text>
+
+  <!-- Galvo power supply: labelled nets avoid crossing analog signals -->
+  <rect class="block" x="60" y="780" width="300" height="190"/>
+  <text class="block-title" x="210" y="818">Galvo Power Supply</text>
+  <text class="label" x="105" y="856">+15 V</text>
+  <text class="label" x="105" y="901">-15 V</text>
+  <text class="label" x="105" y="946">STAR GROUND</text>
+  <circle class="port" cx="360" cy="840" r="7"/>
+  <circle class="port" cx="360" cy="885" r="7"/>
+  <circle class="port" cx="320" cy="930" r="7"/>
+  <line class="wire p15" x1="360" y1="840" x2="405" y2="840"/>
+  <rect class="net-tag p15" x="405" y="823" width="140" height="34"/>
+  <text class="tag-text" fill="#d91e1e" x="475" y="840">+15V_GALVO</text>
+  <line class="wire n15" x1="360" y1="885" x2="405" y2="885"/>
+  <rect class="net-tag n15" x="405" y="868" width="140" height="34"/>
+  <text class="tag-text" fill="#1769e8" x="475" y="885">-15V_GALVO</text>
+
+  <!-- Y driver -->
+  <rect class="block" x="470" y="800" width="300" height="160"/>
+  <text class="block-title" x="620" y="832">Y Galvo Driver</text>
+  <circle class="port" cx="550" cy="800" r="7"/>
+  <circle class="port" cx="690" cy="800" r="7"/>
+  <circle class="port" cx="620" cy="960" r="7"/>
+  <rect class="net-tag vob" x="500" y="752" width="100" height="34"/>
+  <text class="tag-text" fill="#c51479" x="550" y="769">VOB</text>
+  <line class="wire vob" x1="550" y1="786" x2="550" y2="800"/>
+  <text class="label-bold" x="550" y="865" text-anchor="middle">Y+</text>
+  <text class="label-bold" x="690" y="865" text-anchor="middle">Y- from pin 1</text>
+  <text class="label-bold" x="620" y="940" text-anchor="middle">G</text>
+  <text class="tiny" x="620" y="888" text-anchor="middle">signal connector: + / G / -</text>
+  <text class="tiny" x="620" y="912" text-anchor="middle">board power already wired separately</text>
+  <circle class="port" cx="770" cy="850" r="7"/>
+  <circle class="port" cx="770" cy="900" r="7"/>
+
+  <rect class="block" x="810" y="830" width="180" height="100"/>
+  <text class="block-title" x="900" y="874">Y-Galvo</text>
+  <text class="block-title" x="900" y="902">Motor</text>
+
+  <!-- X driver -->
+  <rect class="block" x="1240" y="800" width="300" height="160"/>
+  <text class="block-title" x="1390" y="832">X Galvo Driver</text>
+  <circle class="port" cx="1320" cy="800" r="7"/>
+  <circle class="port" cx="1450" cy="800" r="7"/>
+  <circle class="port" cx="1400" cy="960" r="7"/>
+  <rect class="net-tag voa" x="1270" y="752" width="100" height="34"/>
+  <text class="tag-text" fill="#008f84" x="1320" y="769">VOA</text>
+  <line class="wire voa" x1="1320" y1="786" x2="1320" y2="800"/>
+  <text class="label-bold" x="1320" y="865" text-anchor="middle">X+</text>
+  <text class="label-bold" x="1450" y="865" text-anchor="middle">X- from pin 7</text>
+  <text class="label-bold" x="1400" y="940" text-anchor="middle">G</text>
+  <text class="tiny" x="1390" y="888" text-anchor="middle">signal connector: + / G / -</text>
+  <text class="tiny" x="1390" y="912" text-anchor="middle">board power already wired separately</text>
+  <circle class="port" cx="1540" cy="850" r="7"/>
+  <circle class="port" cx="1540" cy="900" r="7"/>
+
+  <rect class="block" x="1580" y="830" width="180" height="100"/>
+  <text class="block-title" x="1670" y="874">X-Galvo</text>
+  <text class="block-title" x="1670" y="902">Motor</text>
+
+  <!-- Ground-bus label and schematic convention -->
+  <path class="wire gnd" d="M1000 1010 V1035 M975 1035 H1025 M982 1047 H1018 M990 1059 H1010"/>
+  <text class="label-bold" fill="#9a6500" x="1000" y="1088" text-anchor="middle">ONE STAR-GROUND NET</text>
+
+  <!-- Legend -->
+  <rect x="45" y="1050" width="650" height="125" rx="8" fill="#fafafa" stroke="#89949d" stroke-width="2"/>
+  <line class="wire cs" x1="70" y1="1080" x2="140" y2="1080"/><text class="legend" x="155" y="1086">GPIO10 -> CS</text>
+  <line class="wire sdi" x1="70" y1="1115" x2="140" y2="1115"/><text class="legend" x="155" y="1121">GPIO11 -> SDI</text>
+  <line class="wire sck" x1="70" y1="1150" x2="140" y2="1150"/><text class="legend" x="155" y="1156">GPIO12 -> SCK</text>
+  <line class="wire ttl" x1="345" y1="1080" x2="415" y2="1080"/><text class="legend" x="430" y="1086">GPIO18 -> TTL INPUT+</text>
+  <line class="wire voa" x1="345" y1="1115" x2="415" y2="1115"/><text class="legend" x="430" y="1121">VOA / X channel</text>
+  <line class="wire vob" x1="345" y1="1150" x2="415" y2="1150"/><text class="legend" x="430" y="1156">VOB / Y channel</text>
+
+  <rect x="730" y="1050" width="600" height="125" rx="8" fill="#fff9e8" stroke="#9a6500" stroke-width="2"/>
+  <text class="label-bold" x="1030" y="1080" text-anchor="middle">SCHEMATIC NET-LABEL RULE</text>
+  <text class="note" x="1030" y="1110" text-anchor="middle">Every label named GND_STAR is the same electrical net as the bottom bus.</text>
+  <text class="note" x="1030" y="1137" text-anchor="middle">Matching VOA, VOB, +15V_GALVO and -15V_GALVO labels are connected.</text>
+  <text class="note" x="1030" y="1164" text-anchor="middle">A line crossing without a junction dot is not a connection.</text>
+
+  <rect x="1365" y="1050" width="590" height="125" rx="8" fill="#fff1f1" stroke="#d42020" stroke-width="3"/>
+  <text class="note-title" x="1390" y="1082">IMPORTANT</text>
+  <text class="note" x="1390" y="1112">Confirm the physical galvo driver connector order (+ / G / -)</text>
+  <text class="note" x="1390" y="1140">from the board manual or PCB tracing before connecting.</text>
+  <text class="note" x="1390" y="1168">Do not infer physical pin order from this logical diagram.</text>
+</svg>

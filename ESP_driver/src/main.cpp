@@ -3,6 +3,7 @@
 #include <vector>
 #include <cstring>
 #include <Adafruit_NeoPixel.h>
+#include <SPI.h>
 
 #define NEOPIXEL_PIN 48
 #define NEOPIXEL_COUNT 1
@@ -11,6 +12,8 @@ Adafruit_NeoPixel pixel(NEOPIXEL_COUNT, NEOPIXEL_PIN, NEO_GRB + NEO_KHZ800);
 
 
 #define LASER_CONTROL_PIN 18
+#define DAC_CS_PIN 10  // Chip Select for MCP4822. Connect LDAC to GND for immediate update.
+
 static const uint32_t BAUD_RATE = 115200;
 static const uint16_t DAC_MIN = 0;
 static const uint16_t DAC_MAX = 4095;
@@ -70,12 +73,33 @@ void setPixel(uint8_t r, uint8_t g, uint8_t b) {
     pixel.show();
 }
 
-// --- STUB: Replace this with your actual DAC writes ---
+// --- MCP4822 DAC writes ---
 void writeToDAC(uint16_t x, uint16_t y) {
     // clamp
     if (x > DAC_MAX) x = DAC_MAX;
     if (y > DAC_MAX) y = DAC_MAX;
-    Serial.printf("DAC_MOVE %u,%u\r\n", x, y);
+
+    // MCP4822 Command:
+    // Bit 15: 0=A, 1=B
+    // Bit 14: Reserved
+    // Bit 13: 1=Gain 1x, 0=Gain 2x
+    // Bit 12: 1=Active, 0=Shutdown
+    // Bits 11-0: Data
+
+    // Channel A (X)
+    uint16_t outA = 0x3000 | (x & 0x0FFF);
+    digitalWrite(DAC_CS_PIN, LOW);
+    SPI.transfer16(outA);
+    digitalWrite(DAC_CS_PIN, HIGH);
+
+    // Channel B (Y)
+    uint16_t outB = 0xB000 | (y & 0x0FFF);
+    digitalWrite(DAC_CS_PIN, LOW);
+    SPI.transfer16(outB);
+    digitalWrite(DAC_CS_PIN, HIGH);
+
+    // Also echo to Serial for debugging (optional, can be noisy)
+    // Serial.printf("DAC_MOVE %u,%u\r\n", x, y);
 }
 // ----------------------------------------------------------------
 
@@ -369,9 +393,15 @@ void setup() {
     pinMode(LASER_CONTROL_PIN, OUTPUT);
     digitalWrite(LASER_CONTROL_PIN, LOW); // laser safe-off
 
+    pinMode(DAC_CS_PIN, OUTPUT);
+    digitalWrite(DAC_CS_PIN, HIGH);
+
     Serial.begin(115200);
     delay(200);
     Serial.println("BOOT: ESP32-S3 laser driver");
+
+    SPI.begin(); // Standard S3 pins: SCK=12, MOSI=11 (MISO=13 unused)
+    SPI.beginTransaction(SPISettings(20000000, MSBFIRST, SPI_MODE0));
 
     pixel.begin();
     pixel.setBrightness(40);
