@@ -41,7 +41,7 @@ static const size_t MAX_WAYPOINTS = 128;
 struct Cmd {
     uint16_t x;
     uint16_t y;
-    char shape; // 'C' circle, 'X' cross, 'S' square
+    char shape; // 'C' circle, 'X' cross, 'S' square, 'T' triangle
     uint16_t size; // diameter in DAC units
 };
 
@@ -141,32 +141,53 @@ size_t build_waypoints_circle(uint16_t cx, uint16_t cy, uint16_t diameter) {
         waypoints[i].x = (uint16_t)round(fx);
         waypoints[i].y = (uint16_t)round(fy);
     }
-    return n;
+    // return to the first point so the outline closes
+    waypoints[n] = waypoints[0];
+    return n + 1;
 }
 
-size_t build_waypoints_square(uint16_t cx, uint16_t cy, uint16_t diameter) {
-    // 4 corners: draw loop
-    float half = diameter * 0.5f;
-    WP pts[4];
-    pts[0] = {(uint16_t)max(0.0f, cx - half), (uint16_t)max(0.0f, cy - half)};
-    pts[1] = {(uint16_t)min((float)DAC_MAX, cx + half), (uint16_t)max(0.0f, cy - half)};
-    pts[2] = {(uint16_t)min((float)DAC_MAX, cx + half), (uint16_t)min((float)DAC_MAX, cy + half)};
-    pts[3] = {(uint16_t)max(0.0f, cx - half), (uint16_t)min((float)DAC_MAX, cy + half)};
-    // Expand to a small polygon sequence for smooth drawing
+static uint16_t clampDac(float v) {
+    if (v < 0) return 0;
+    if (v > DAC_MAX) return DAC_MAX;
+    return (uint16_t)round(v);
+}
+
+// Closed outline through nVerts vertices: stepsPerEdge points along each edge,
+// then back to the first vertex.
+size_t build_waypoints_polygon(const float *vx, const float *vy, size_t nVerts, int stepsPerEdge) {
     size_t idx = 0;
-    for (int k = 0; k < 4; ++k) {
-        size_t next = (k + 1) % 4;
-        // linear interpolate few points along edge
-        for (int s = 0; s < 6 && idx < MAX_WAYPOINTS; ++s) {
-            float alpha = (float)s / 6.0f;
-            float fx = pts[k].x * (1.0f - alpha) + pts[next].x * alpha;
-            float fy = pts[k].y * (1.0f - alpha) + pts[next].y * alpha;
-            waypoints[idx].x = (uint16_t)round(fx);
-            waypoints[idx].y = (uint16_t)round(fy);
+    for (size_t k = 0; k < nVerts; ++k) {
+        size_t next = (k + 1) % nVerts;
+        for (int s = 0; s < stepsPerEdge && idx < MAX_WAYPOINTS - 1; ++s) {
+            float alpha = (float)s / (float)stepsPerEdge;
+            waypoints[idx].x = clampDac(vx[k] * (1.0f - alpha) + vx[next] * alpha);
+            waypoints[idx].y = clampDac(vy[k] * (1.0f - alpha) + vy[next] * alpha);
             idx++;
         }
     }
-    return idx;
+    waypoints[idx].x = clampDac(vx[0]);
+    waypoints[idx].y = clampDac(vy[0]);
+    return idx + 1;
+}
+
+size_t build_waypoints_triangle(uint16_t cx, uint16_t cy, uint16_t diameter) {
+    // Equilateral triangle inscribed in the circle of the given diameter
+    const float PI_F = 3.14159265358979323846f;
+    float r = diameter * 0.5f;
+    float vx[3], vy[3];
+    for (int k = 0; k < 3; ++k) {
+        float t = PI_F / 2.0f + (float)k * 2.0f * PI_F / 3.0f;
+        vx[k] = cx + r * cos(t);
+        vy[k] = cy + r * sin(t);
+    }
+    return build_waypoints_polygon(vx, vy, 3, 8);
+}
+
+size_t build_waypoints_square(uint16_t cx, uint16_t cy, uint16_t diameter) {
+    float half = diameter * 0.5f;
+    float vx[4] = {cx - half, cx + half, cx + half, cx - half};
+    float vy[4] = {cy - half, cy - half, cy + half, cy + half};
+    return build_waypoints_polygon(vx, vy, 4, 6);
 }
 
 size_t build_waypoints_cross(uint16_t cx, uint16_t cy, uint16_t diameter) {
@@ -203,6 +224,8 @@ void startDrawingFromCmd(const Cmd &c) {
         wpCount = build_waypoints_square(c.x, c.y, c.size);
     } else if (c.shape == 'X') {
         wpCount = build_waypoints_cross(c.x, c.y, c.size);
+    } else if (c.shape == 'T') {
+        wpCount = build_waypoints_triangle(c.x, c.y, c.size);
     } else {
         waypoints[0].x = c.x;
         waypoints[0].y = c.y;

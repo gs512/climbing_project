@@ -23,8 +23,7 @@ def main():
 
     def send_cmd(cmd):
         print(f"Sending: {cmd}")
-        ser.write((cmd + "
-").encode("ascii"))
+        ser.write((cmd + "\n").encode("ascii"))
         time.sleep(0.1)
         while ser.in_waiting:
             line = ser.readline().decode('utf-8', errors='replace').strip()
@@ -45,8 +44,7 @@ def main():
         send_cmd("DISARM")
 
     except KeyboardInterrupt:
-        print("
-Interrupted, disarming...")
+        print("\nInterrupted, disarming...")
         send_cmd("DISARM")
     finally:
         ser.close()
